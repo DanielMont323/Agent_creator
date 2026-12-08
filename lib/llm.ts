@@ -37,6 +37,7 @@ export type ChatResult = { text: string; toolCalls: ToolCall[]; provider: string
 
 type Provider = {
   id: string;
+  key: string; // id + modelo, para la pausa por cuota
   kind: 'openai' | 'anthropic';
   baseUrl: string;
   apiKey: string | undefined;
@@ -49,22 +50,16 @@ function providers(): Provider[] {
   const all: Record<string, Provider> = {
     gemini: {
       id: 'gemini',
+      key: 'gemini',
       kind: 'openai',
       baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
       apiKey: env.GEMINI_API_KEY,
       chatModel: env.GEMINI_MODEL || 'gemini-flash-latest',
       generatorModel: env.GEMINI_MODEL_GENERATOR || env.GEMINI_MODEL || 'gemini-flash-latest',
     },
-    groq: {
-      id: 'groq',
-      kind: 'openai',
-      baseUrl: 'https://api.groq.com/openai/v1',
-      apiKey: env.GROQ_API_KEY,
-      chatModel: env.GROQ_MODEL || 'openai/gpt-oss-120b',
-      generatorModel: env.GROQ_MODEL_GENERATOR || env.GROQ_MODEL || 'openai/gpt-oss-120b',
-    },
     openrouter: {
       id: 'openrouter',
+      key: 'openrouter',
       kind: 'openai',
       baseUrl: 'https://openrouter.ai/api/v1',
       apiKey: env.OPENROUTER_API_KEY,
@@ -73,6 +68,7 @@ function providers(): Provider[] {
     },
     anthropic: {
       id: 'anthropic',
+      key: 'anthropic',
       kind: 'anthropic',
       baseUrl: 'https://api.anthropic.com/v1',
       apiKey: env.ANTHROPIC_API_KEY,
@@ -80,39 +76,81 @@ function providers(): Provider[] {
       generatorModel: env.ANTHROPIC_MODEL_GENERATOR || 'claude-sonnet-5-5',
     },
   };
+  // Groq limita por modelo: usamos varios modelos como respaldo entre sí
+  const groqModels = (env.GROQ_MODELS || env.GROQ_MODEL || 'openai/gpt-oss-120b,llama-3.3-70b-versatile,openai/gpt-oss-20b')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean);
+  const groq: Provider[] = groqModels.map((m) => ({
+    id: 'groq',
+    key: `groq:${m}`,
+    kind: 'openai',
+    baseUrl: 'https://api.groq.com/openai/v1',
+    apiKey: env.GROQ_API_KEY,
+    chatModel: m,
+    generatorModel: m,
+  }));
+
   const order = (env.LLM_PROVIDERS || 'groq,gemini,openrouter,anthropic')
     .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter((id) => all[id]);
-  return order.map((id) => all[id]).filter((p) => p.apiKey);
+    .map((s) => s.trim().toLowerCase());
+  const list: Provider[] = [];
+  for (const id of order) {
+    if (id === 'groq') list.push(...groq);
+    else if (all[id]) list.push(all[id]);
+  }
+  return list.filter((p) => p.apiKey);
 }
 
 // Proveedores sin cuota se saltan un rato (memoria por instancia del servidor)
 const cooldownUntil = new Map<string, number>();
-const COOLDOWN_MS = 5 * 60 * 1000;
+const LONG_COOLDOWN_MS = 5 * 60 * 1000;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Si el proveedor dice "try again in 1.2s", devuelve esos milisegundos. */
+function retryAfterMs(msg: string): number | null {
+  const m = msg.match(/try again in ([\d.]+)\s*(ms|s|m)/i);
+  if (!m) return null;
+  const n = parseFloat(m[1]);
+  return m[2] === 'ms' ? n : m[2] === 'm' ? n * 60000 : n * 1000;
+}
 
 export async function chat(opts: ChatOptions): Promise<ChatResult> {
   const configured = providers();
-  const now = Date.now();
-  const available = configured.filter((p) => (cooldownUntil.get(p.id) ?? 0) < now);
-  const list = available.length ? available : configured; // si todos están en pausa, intentamos igual
-  if (!list.length) {
+  if (!configured.length) {
     throw new Error(
       'No hay proveedor de IA configurado. Agrega GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY o ANTHROPIC_API_KEY.'
     );
   }
+  const now = Date.now();
+  const available = configured.filter((p) => (cooldownUntil.get(p.key) ?? 0) < now);
+  const list = available.length ? available : configured; // si todos están en pausa, intentamos igual
+
   const errors: string[] = [];
   for (const p of list) {
-    const t0 = Date.now();
-    try {
-      const r = p.kind === 'anthropic' ? await callAnthropic(p, opts) : await callOpenAI(p, opts);
-      console.info(`[llm] ${p.id} ${r.model} ${Date.now() - t0}ms${r.toolCalls.length ? ' (herramienta)' : ''}`);
-      return r;
-    } catch (e) {
-      const msg = `${p.id} (${Date.now() - t0}ms): ${(e as Error).message}`;
-      if (/HTTP (429|503)|timeout/i.test(msg)) cooldownUntil.set(p.id, Date.now() + COOLDOWN_MS);
-      console.warn('[llm] falló, probando el siguiente proveedor →', msg);
-      errors.push(msg);
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const t0 = Date.now();
+      try {
+        const r = p.kind === 'anthropic' ? await callAnthropic(p, opts) : await callOpenAI(p, opts);
+        console.info(`[llm] ${p.key} ${Date.now() - t0}ms${r.toolCalls.length ? ' (herramienta)' : ''}`);
+        return r;
+      } catch (e) {
+        const msg = `${p.key} (${Date.now() - t0}ms): ${(e as Error).message}`;
+        console.warn('[llm] falló →', msg.slice(0, 400));
+        const wait = retryAfterMs(msg);
+        // Límite por minuto con espera corta: esperamos y reintentamos el mismo modelo una vez
+        if (/HTTP 429/.test(msg) && wait !== null && wait <= 6000 && attempt === 0) {
+          await sleep(wait + 250);
+          continue;
+        }
+        if (/HTTP 429/.test(msg)) {
+          cooldownUntil.set(p.key, Date.now() + (wait !== null ? Math.min(wait + 1000, LONG_COOLDOWN_MS) : 60000));
+        } else if (/HTTP 503|timeout/i.test(msg)) {
+          cooldownUntil.set(p.key, Date.now() + 60000);
+        }
+        errors.push(msg.slice(0, 200));
+        break;
+      }
     }
   }
   throw new Error(`Todos los proveedores fallaron. ${errors.join(' | ')}`);
@@ -143,7 +181,8 @@ async function callOpenAI(p: Provider, o: ChatOptions): Promise<ChatResult> {
 
   const body: Record<string, unknown> = { model, messages, max_tokens: o.maxTokens ?? 800 };
   // Razonamiento al mínimo: en atención a clientes importa más la rapidez. Configurable con LLM_REASONING_EFFORT.
-  if (p.id === 'gemini' || p.id === 'groq') body.reasoning_effort = process.env.LLM_REASONING_EFFORT || 'low';
+  if (p.id === 'gemini' || (p.id === 'groq' && /gpt-oss/.test(model)))
+    body.reasoning_effort = process.env.LLM_REASONING_EFFORT || 'low';
   if (o.tools?.length) {
     body.tools = o.tools.map((t) => ({
       type: 'function',
