@@ -9,13 +9,15 @@ Plataforma para crear asistentes virtuales con IA para negocios (clínicas denta
 - **Widget** para la web del cliente: una línea `<script>`.
 - **Mensaje de prospección** listo para copiar con el link de la demo.
 
-Stack: Next.js 16 · Supabase (Postgres) · API de Claude · Vercel.
+Stack: Next.js 16 · Supabase (Postgres) · IA multi-proveedor (Gemini, Groq, OpenRouter o Claude, con respaldo automático) · Vercel.
 
 ## Puesta en marcha (≈15 min)
 
 1. **Supabase**: crea un proyecto en supabase.com → *SQL Editor* → pega `supabase/schema.sql` → *Run*.
    Copia `Project URL` y la `service_role key` (Project Settings → API).
-2. **Claude API**: crea una key en console.anthropic.com y carga saldo (con 5 USD alcanza para muchas demos).
+2. **IA (gratis)**: saca una key de Gemini en aistudio.google.com/apikey y otra de Groq en console.groq.com/keys.
+   Con las dos, si una se queda sin cuota la app usa la otra. Para clientes reales puedes agregar Claude (`ANTHROPIC_API_KEY`).
+   Ojo: en el plan gratis de Gemini, Google puede usar los datos para mejorar sus productos; para clínicas con pacientes reales usa un plan de paga.
 3. **Variables**: `cp .env.example .env.local` y llénalo.
 4. **Local**:
    ```bash
@@ -36,8 +38,8 @@ Stack: Next.js 16 · Supabase (Postgres) · API de Claude · Vercel.
 
 ## Costos aproximados
 
-- Conversar usa `claude-haiku-5-5` (barato); generar agentes usa `claude-sonnet-5-5` (una vez por agente).
-  Puedes cambiar ambos en `.env.local`.
+- Gemini, Groq y OpenRouter tienen niveles gratuitos con límites diarios (revisa los tuyos en cada consola).
+  Con Claude, conversar usa `claude-haiku-5-5` y generar agentes `claude-sonnet-5-5`.
 - Las demos están limitadas a `DEMO_MAX_MESSAGES_PER_CONVERSATION` mensajes por conversación para cuidar tu saldo.
 - Supabase y Vercel tienen plan gratis suficiente para empezar.
 

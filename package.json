@@ -8,7 +8,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.18.0",
     "@supabase/supabase-js": "^2.120.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
