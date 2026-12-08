@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { headers } from 'next/headers';
 import { db, getAgentById, type Lead } from '@/lib/db';
 import AgentEditor from './AgentEditor';
 import LeadStatus from './LeadStatus';
@@ -39,7 +40,11 @@ export default async function AgentPage({
       .limit(20),
   ]);
 
-  const appUrl = (process.env.NEXT_PUBLIC_APP_URL || '').replace(/\/$/, '');
+  // URL pública: APP_URL si está definida; si no, el dominio desde el que se abrió el panel
+  const h = await headers();
+  const host = h.get('x-forwarded-host') || h.get('host') || 'localhost:3000';
+  const proto = h.get('x-forwarded-proto') || (host.startsWith('localhost') ? 'http' : 'https');
+  const appUrl = (process.env.APP_URL || `${proto}://${host}`).replace(/\/$/, '');
   const demoUrl = `${appUrl}/demo/${agent.slug}`;
   const widget = `<script src="${appUrl}/widget.js" data-agent="${agent.slug}" data-color="${agent.primary_color}" async></script>`;
   const pitch = `Hola, preparé un asistente virtual de prueba para ${agent.business_name}: responde dudas de sus pacientes y agenda citas 24/7, ya con la información de su negocio. Pueden probarlo aquí: ${demoUrl}\n\n¿Les gustaría que lo conectemos a su WhatsApp e Instagram?`;

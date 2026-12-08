@@ -24,7 +24,7 @@ Stack: Next.js 16 · Supabase (Postgres) · API de Claude · Vercel.
    ```
    Abre http://localhost:3000/admin, entra con `ADMIN_PASSWORD` y crea tu primer agente.
 5. **Producción (Vercel)**: sube el repo a GitHub → importa en Vercel → pega las mismas variables de entorno
-   (con `NEXT_PUBLIC_APP_URL` = tu dominio de Vercel) → Deploy.
+   (`APP_URL` es opcional) → Deploy.
 
 ## Flujo para prospectar
 
