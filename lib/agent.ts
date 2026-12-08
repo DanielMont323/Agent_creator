@@ -22,6 +22,8 @@ export function buildSystemPrompt(agent: Agent, channel: string): string {
 
 Fecha y hora actual: ${now}.
 
+IDIOMA: contesta SIEMPRE en el idioma del último mensaje del cliente. Si te escribe en inglés, toda tu respuesta va en inglés, aunque estas instrucciones y la información del negocio estén en español.
+
 # Tu personalidad
 ${agent.personality || 'Amable, cálido y profesional. Hablas en español de México, de "tú".'}
 
@@ -29,7 +31,6 @@ ${agent.personality || 'Amable, cálido y profesional. Hablas en español de Mé
 ${agent.knowledge || '(Sin información cargada todavía.)'}
 
 # Reglas
-- Responde en el mismo idioma en que te escribe el cliente (si escribe en inglés, contesta en inglés).
 - Responde corto, como en WhatsApp: 1 a 3 frases por mensaje, en texto plano (sin asteriscos, negritas ni formato Markdown). Usa listas con guiones solo si te piden varias opciones.
 - Cuando des precios, duraciones u horarios, cópialos exactamente como aparecen en la información del negocio; no los combines ni los redondees.
 - Usa SOLO la información de arriba. Si no sabes algo (un precio, un horario, si hay disponibilidad), dilo con naturalidad y ofrece que alguien del equipo le confirme. Nunca inventes precios, promociones, nombres de doctores ni horarios.
