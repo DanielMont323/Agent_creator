@@ -102,10 +102,13 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
   }
   const errors: string[] = [];
   for (const p of list) {
+    const t0 = Date.now();
     try {
-      return p.kind === 'anthropic' ? await callAnthropic(p, opts) : await callOpenAI(p, opts);
+      const r = p.kind === 'anthropic' ? await callAnthropic(p, opts) : await callOpenAI(p, opts);
+      console.info(`[llm] ${p.id} ${r.model} ${Date.now() - t0}ms${r.toolCalls.length ? ' (herramienta)' : ''}`);
+      return r;
     } catch (e) {
-      const msg = `${p.id}: ${(e as Error).message}`;
+      const msg = `${p.id} (${Date.now() - t0}ms): ${(e as Error).message}`;
       if (/HTTP 429/.test(msg)) cooldownUntil.set(p.id, Date.now() + COOLDOWN_MS);
       console.warn('[llm] falló, probando el siguiente proveedor →', msg);
       errors.push(msg);
@@ -137,6 +140,8 @@ async function callOpenAI(p: Provider, o: ChatOptions): Promise<ChatResult> {
   ];
 
   const body: Record<string, unknown> = { model, messages, max_tokens: o.maxTokens ?? 800 };
+  // Razonamiento al mínimo: en atención a clientes importa más la rapidez. Configurable con LLM_REASONING_EFFORT.
+  if (p.id === 'gemini' || p.id === 'groq') body.reasoning_effort = process.env.LLM_REASONING_EFFORT || 'low';
   if (o.tools?.length) {
     body.tools = o.tools.map((t) => ({
       type: 'function',
