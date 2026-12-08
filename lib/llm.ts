@@ -5,7 +5,7 @@ import 'server-only';
  *
  * Soporta proveedores compatibles con la API de OpenAI (Gemini, Groq, OpenRouter) y Claude (Anthropic).
  * Se usan los que tengan API key configurada, en el orden de LLM_PROVIDERS
- * (por defecto: gemini, groq, openrouter, anthropic). Si uno falla o se queda sin cuota (429),
+ * (por defecto: groq, gemini, openrouter, anthropic). Si uno falla o se queda sin cuota (429),
  * se intenta con el siguiente.
  */
 
@@ -15,7 +15,8 @@ export type ToolDef = {
   parameters: Record<string, unknown>; // JSON Schema
 };
 
-export type ToolCall = { id: string; name: string; arguments: Record<string, unknown> };
+// extra: datos propios del proveedor que hay que devolver tal cual (p. ej. thought_signature de Gemini)
+export type ToolCall = { id: string; name: string; arguments: Record<string, unknown>; extra?: unknown };
 
 // Formato interno de mensajes (estilo OpenAI)
 export type LlmMessage =
@@ -79,7 +80,7 @@ function providers(): Provider[] {
       generatorModel: env.ANTHROPIC_MODEL_GENERATOR || 'claude-sonnet-5-5',
     },
   };
-  const order = (env.LLM_PROVIDERS || 'gemini,groq,openrouter,anthropic')
+  const order = (env.LLM_PROVIDERS || 'groq,gemini,openrouter,anthropic')
     .split(',')
     .map((s) => s.trim().toLowerCase())
     .filter((id) => all[id]);
@@ -109,7 +110,7 @@ export async function chat(opts: ChatOptions): Promise<ChatResult> {
       return r;
     } catch (e) {
       const msg = `${p.id} (${Date.now() - t0}ms): ${(e as Error).message}`;
-      if (/HTTP 429/.test(msg)) cooldownUntil.set(p.id, Date.now() + COOLDOWN_MS);
+      if (/HTTP (429|503)|timeout/i.test(msg)) cooldownUntil.set(p.id, Date.now() + COOLDOWN_MS);
       console.warn('[llm] falló, probando el siguiente proveedor →', msg);
       errors.push(msg);
     }
@@ -132,6 +133,7 @@ async function callOpenAI(p: Provider, o: ChatOptions): Promise<ChatResult> {
             id: tc.id,
             type: 'function',
             function: { name: tc.name, arguments: JSON.stringify(tc.arguments) },
+            ...(tc.extra ? { extra_content: tc.extra } : {}),
           })),
         };
       }
@@ -158,7 +160,7 @@ async function callOpenAI(p: Provider, o: ChatOptions): Promise<ChatResult> {
       ...(p.id === 'openrouter' ? { 'X-Title': 'Agentes IA' } : {}),
     },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(o.purpose === 'generator' ? 90000 : 45000),
+    signal: AbortSignal.timeout(o.purpose === 'generator' ? 60000 : 20000),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status} ${(await res.text()).slice(0, 300)}`);
   const data = await res.json();
@@ -166,10 +168,11 @@ async function callOpenAI(p: Provider, o: ChatOptions): Promise<ChatResult> {
   if (!msg) throw new Error('Respuesta vacía');
 
   const toolCalls: ToolCall[] = (msg.tool_calls ?? []).map(
-    (tc: { id?: string; function: { name: string; arguments: string | object } }, i: number) => ({
+    (tc: { id?: string; function: { name: string; arguments: string | object }; extra_content?: unknown }, i: number) => ({
       id: tc.id || `call_${i}_${Date.now()}`,
       name: tc.function.name,
       arguments: parseArgs(tc.function.arguments),
+      ...(tc.extra_content ? { extra: tc.extra_content } : {}),
     })
   );
   const text = typeof msg.content === 'string' ? stripThinking(msg.content) : '';
