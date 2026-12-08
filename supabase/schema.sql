@@ -69,3 +69,9 @@ alter table agents enable row level security;
 alter table conversations enable row level security;
 alter table messages enable row level security;
 alter table leads enable row level security;
+
+-- Permisos explícitos solo para el servidor (service_role); anon y authenticated no tienen acceso
+grant usage on schema public to service_role;
+grant all on agents, conversations, messages, leads to service_role;
+grant usage, select on all sequences in schema public to service_role;
+revoke all on agents, conversations, messages, leads from anon, authenticated;
