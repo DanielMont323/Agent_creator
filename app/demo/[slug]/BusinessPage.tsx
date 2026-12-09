@@ -11,7 +11,12 @@ const I = {
     <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3zm4.7 12.6c-.2.6-1.2 1.1-1.7 1.2-.4 0-1 .1-3.1-.8-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.7s.7-1.9.9-2.2c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.8.9c.3.1.4.2.5.3.1.2.1.7-.1 1.3z" />
   ),
   pin: <path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zm0-8.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />,
-  clock: <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm1 9.4V7h-2v6.2l4.3 2.6 1-1.7L13 12.4z" />,
+  clock: (
+    <path
+      fillRule="evenodd"
+      d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16zm1 3h-2v6.2l4.8 2.9 1-1.7-3.8-2.3V7z"
+    />
+  ),
   phone: <path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z" />,
   instagram: (
     <path d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3zm4.5 4.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM17.2 5.6a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z" />
@@ -79,6 +84,7 @@ export default function BusinessPage({ b }: { b: PublicBusiness }) {
   }
 
   const vars = { '--brand': b.color } as React.CSSProperties;
+  const hasPrices = b.services.some((s) => s.price);
   const hasContact = b.whatsappUrl || b.instagramUrl || b.facebookUrl || b.phoneUrl;
 
   return (
@@ -135,7 +141,18 @@ export default function BusinessPage({ b }: { b: PublicBusiness }) {
           {/* Servicios */}
           <section className="biz-section" aria-labelledby="servicios">
             <h2 id="servicios">Servicios</h2>
-            {b.services.length > 0 ? (
+            {b.services.length > 0 && !hasPrices ? (
+              <>
+                <ul className="biz-tags">
+                  {b.services.map((s) => (
+                    <li key={s.name}>
+                      <button onClick={() => ask(`Quiero información de: ${s.name}`)}>{s.name}</button>
+                    </li>
+                  ))}
+                </ul>
+                <p className="biz-hint">Toca uno para preguntar o agendar una valoración.</p>
+              </>
+            ) : b.services.length > 0 ? (
               <>
                 <ul className="biz-menu">
                   {b.services.map((s) => (
@@ -234,6 +251,11 @@ export default function BusinessPage({ b }: { b: PublicBusiness }) {
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       onError={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
+                      onLoad={(e) => {
+                        // Íconos y gráficos pequeños de la web no sirven como foto
+                        const img = e.currentTarget as HTMLImageElement;
+                        if (img.naturalWidth < 320 || img.naturalHeight < 240) img.style.display = 'none';
+                      }}
                     />
                   ))}
                 </div>
