@@ -283,7 +283,8 @@ body.biz-locked { overflow: hidden; }
 /* Escritorio: chat fijo a la derecha */
 @media (min-width: 1024px) {
   .biz-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--chat-w); }
-  .biz-main { padding-bottom: 4rem; width: 100%; }
+  .biz-main { padding-bottom: 4rem; width: 100%; max-width: none; }
+  .biz-id, .biz-actions, .biz-reply-note, .biz-section > *, .biz-footer { max-width: 760px; }
   .biz-hero { padding: 0 2.5rem; }
   .biz-cover { margin: 0 -2.5rem; height: 300px; }
   .biz-section { padding-left: 2.5rem; padding-right: 2.5rem; }
