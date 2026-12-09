@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { headers } from 'next/headers';
 import { db, getAgentById, type Lead } from '@/lib/db';
 import AgentEditor from './AgentEditor';
+import PageEditor from './PageEditor';
 import LeadStatus from './LeadStatus';
 import CopyBox from './CopyBox';
 
@@ -113,6 +114,8 @@ export default async function AgentPage({
           </table>
         )}
       </div>
+
+      <PageEditor agent={agent} />
 
       <AgentEditor agent={agent} />
 

@@ -1,6 +1,10 @@
 import 'server-only';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+export type HoursRow = { days: string; hours: string };
+export type ServiceItem = { name: string; price: string; duration: string; description: string };
+export type GalleryItem = { url: string };
+
 export type Agent = {
   id: string;
   slug: string;
@@ -17,6 +21,17 @@ export type Agent = {
   welcome_message: string;
   suggested_questions: string[];
   primary_color: string;
+  tagline: string;
+  about: string;
+  address: string;
+  maps_url: string;
+  whatsapp: string;
+  facebook: string;
+  logo_url: string;
+  cover_url: string;
+  gallery: GalleryItem[];
+  hours: HoursRow[];
+  services: ServiceItem[];
   is_demo: boolean;
   active: boolean;
   created_at: string;

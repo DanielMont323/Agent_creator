@@ -11,9 +11,17 @@ export type ChatProps = {
   welcomeMessage: string;
   suggestedQuestions: string[];
   color: string;
+  logoUrl?: string;
+  onClose?: () => void; // muestra un botón para cerrar (panel en celular)
 };
 
-export default function Chat({ slug, agentName, businessName, welcomeMessage, suggestedQuestions, color }: ChatProps) {
+/** Otros componentes pueden mandar una pregunta al chat con este evento. */
+export const ASK_EVENT = 'agente:preguntar';
+export function askChat(text: string) {
+  window.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: text }));
+}
+
+export default function Chat({ slug, agentName, businessName, welcomeMessage, suggestedQuestions, color, logoUrl, onClose }: ChatProps) {
   const storageKey = `agente:${slug}`;
   const [messages, setMessages] = useState<Msg[]>([{ role: 'assistant', content: welcomeMessage }]);
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -21,6 +29,7 @@ export default function Chat({ slug, agentName, businessName, welcomeMessage, su
   const [loading, setLoading] = useState(false);
   const [locked, setLocked] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const sendRef = useRef<(text: string) => void>(() => {});
 
   // Recupera la conversación si la persona recarga la página
   useEffect(() => {
@@ -72,6 +81,13 @@ export default function Chat({ slug, agentName, businessName, welcomeMessage, su
     }
   }
 
+  sendRef.current = send;
+  useEffect(() => {
+    const onAsk = (e: Event) => sendRef.current(String((e as CustomEvent).detail || ''));
+    window.addEventListener(ASK_EVENT, onAsk);
+    return () => window.removeEventListener(ASK_EVENT, onAsk);
+  }, []);
+
   function reset() {
     try {
       localStorage.removeItem(storageKey);
@@ -88,7 +104,14 @@ export default function Chat({ slug, agentName, businessName, welcomeMessage, su
   return (
     <div className="chat">
       <div className="chat-header" style={{ background: color }}>
-        <div className="chat-avatar">{agentName.charAt(0).toUpperCase()}</div>
+        <div className="chat-avatar">
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl} alt="" referrerPolicy="no-referrer" />
+          ) : (
+            agentName.charAt(0).toUpperCase()
+          )}
+        </div>
         <div style={{ flex: 1 }}>
           <div className="chat-title">{agentName}</div>
           <div className="chat-sub">{businessName} · en línea</div>
@@ -100,6 +123,15 @@ export default function Chat({ slug, agentName, businessName, welcomeMessage, su
         >
           ↻
         </button>
+        {onClose && (
+          <button
+            onClick={onClose}
+            aria-label="Cerrar chat"
+            style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', fontSize: '1.4rem', lineHeight: 1 }}
+          >
+            ×
+          </button>
+        )}
       </div>
 
       <div className="chat-body" ref={bodyRef}>

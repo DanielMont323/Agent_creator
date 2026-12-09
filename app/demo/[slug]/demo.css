@@ -1,0 +1,294 @@
+/* Página pública del negocio. Todo cuelga de .biz y del color de marca --brand */
+
+.biz {
+  --ink: color-mix(in oklab, var(--brand) 18%, #15141a);
+  --muted: color-mix(in oklab, var(--brand) 10%, #6b6a72);
+  --line: color-mix(in oklab, var(--brand) 14%, #e7e6ea);
+  --tint: color-mix(in oklab, var(--brand) 7%, #ffffff);
+  --brand-deep: color-mix(in oklab, var(--brand) 78%, #000);
+  --chat-w: 400px;
+  font-family: 'Onest', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  background: #fff;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+body.biz-locked { overflow: hidden; }
+
+.biz-demo-bar {
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.8rem;
+  padding: 0.5rem 1rem;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.biz-layout { display: block; }
+.biz-main { max-width: 760px; margin: 0 auto; padding: 0 0 7rem; }
+
+/* ---------- Portada ---------- */
+.biz-hero { padding: 0 1.25rem; }
+.biz-cover {
+  margin: 0 -1.25rem;
+  height: 220px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 85% 10%, color-mix(in oklab, var(--brand) 55%, #fff) 0%, transparent 60%),
+    var(--brand);
+}
+.biz-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.biz-giro {
+  position: absolute;
+  right: -18px;
+  bottom: -30px;
+  width: 230px;
+  height: 230px;
+  fill: #fff;
+  opacity: 0.16;
+}
+
+.biz-id {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  margin-top: -52px;
+  position: relative;
+}
+.biz-logo {
+  flex: none;
+  border-radius: 50%;
+  background: #fff;
+  border: 4px solid #fff;
+  box-shadow: 0 2px 14px color-mix(in oklab, var(--brand) 25%, transparent);
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+}
+.biz-logo img { width: 100%; height: 100%; object-fit: contain; }
+.biz-logo span {
+  font-weight: 800;
+  font-size: 2.1rem;
+  letter-spacing: -0.04em;
+  color: var(--brand);
+}
+.biz-id > div:last-child { padding-bottom: 0.2rem; min-width: 0; }
+.biz h1 {
+  font-size: clamp(1.7rem, 5.5vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+  margin: 0;
+}
+.biz-tagline {
+  margin: 0.45rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  color: var(--ink);
+  max-width: 34ch;
+}
+.biz-meta { margin: 0.3rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.biz-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.4rem; }
+.biz-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.05rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+.biz-btn:hover { border-color: var(--brand); }
+.biz-btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.biz-btn.primary:hover { background: var(--brand-deep); }
+.biz-reply-note { color: var(--muted); font-size: 0.85rem; margin: 0.7rem 0 0; }
+
+.biz :focus-visible { outline: 3px solid color-mix(in oklab, var(--brand) 60%, #fff); outline-offset: 2px; }
+
+/* ---------- Secciones ---------- */
+.biz-section { padding: 2.4rem 1.25rem 0; }
+.biz h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0 0 1rem;
+}
+
+/* Lista de precios, estilo pizarra de salón */
+.biz-menu { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.biz-menu li { border-bottom: 1px solid var(--line); }
+.biz-menu button {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 0.85rem 0.25rem;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: block;
+}
+.biz-menu button:hover { background: var(--tint); }
+.biz-menu-line { display: flex; align-items: baseline; gap: 0.5rem; }
+.biz-menu-name { font-weight: 600; font-size: 1rem; }
+.biz-menu-dots {
+  flex: 1;
+  min-width: 1.5rem;
+  border-bottom: 2px dotted color-mix(in oklab, var(--brand) 35%, #d4d3d8);
+  transform: translateY(-0.3rem);
+}
+.biz-menu-price {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--brand-deep);
+  white-space: nowrap;
+}
+.biz-menu-detail { display: block; color: var(--muted); font-size: 0.86rem; margin-top: 0.2rem; }
+.biz-hint { color: var(--muted); font-size: 0.85rem; margin: 0.7rem 0 0; }
+
+.biz-ask {
+  background: var(--tint);
+  border-radius: 18px;
+  padding: 1.2rem;
+}
+.biz-ask p { margin: 0 0 0.9rem; line-height: 1.5; }
+.biz-chips { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.biz-chips button {
+  border: 1.5px solid color-mix(in oklab, var(--brand) 30%, #fff);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 0.5rem 0.85rem;
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.biz-chips button:hover { border-color: var(--brand); }
+
+/* Visítanos */
+.biz-visit-grid { display: grid; gap: 1rem; }
+.biz-info { display: flex; gap: 0.75rem; align-items: flex-start; margin-bottom: 1rem; }
+.biz-info svg { color: var(--brand); flex: none; margin-top: 0.15rem; }
+.biz-info p { margin: 0; line-height: 1.5; }
+.biz-info a { color: var(--brand-deep); font-weight: 600; }
+.biz-info dl { margin: 0; display: grid; gap: 0.3rem; }
+.biz-info dl div { display: flex; gap: 0.75rem; justify-content: space-between; min-width: 230px; }
+.biz-info dt { color: var(--muted); }
+.biz-info dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.biz-map { width: 100%; height: 220px; border: 0; border-radius: 16px; background: var(--tint); }
+
+/* Sobre nosotros */
+.biz-about { line-height: 1.65; margin: 0 0 1.2rem; max-width: 62ch; }
+.biz-gallery {
+  display: flex;
+  gap: 0.6rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  margin: 0 -1.25rem;
+  padding: 0 1.25rem 0.5rem;
+}
+.biz-gallery img {
+  flex: none;
+  width: 72%;
+  max-width: 300px;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 14px;
+  scroll-snap-align: start;
+  background: var(--tint);
+}
+
+/* Contacto */
+.biz-contact { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.biz-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 0.95rem;
+  border-radius: 12px;
+  background: var(--tint);
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.93rem;
+}
+.biz-contact a svg { color: var(--brand); }
+
+.biz-footer { padding: 3rem 1.25rem 0; color: var(--muted); font-size: 0.82rem; }
+
+/* ---------- Chat ---------- */
+.biz-chat .chat-avatar { overflow: hidden; }
+.biz-chat .chat-avatar img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+
+/* Celular: hoja que sube desde abajo */
+.biz-chat {
+  position: fixed;
+  inset: auto 0 0 0;
+  height: min(86vh, 720px);
+  z-index: 50;
+  transform: translateY(105%);
+  transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+  box-shadow: 0 -10px 40px rgba(20, 16, 30, 0.22);
+}
+.biz-chat.open { transform: none; }
+.biz-chat .chat { height: 100%; }
+.biz-scrim { position: fixed; inset: 0; background: rgba(20, 16, 30, 0.35); z-index: 40; }
+
+.biz-fab {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.2rem 0.85rem 1rem;
+  border-radius: 999px;
+  border: none;
+  background: var(--brand);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--brand) 45%, transparent);
+}
+
+/* Escritorio: chat fijo a la derecha */
+@media (min-width: 1024px) {
+  .biz-layout { display: grid; grid-template-columns: minmax(0, 1fr) var(--chat-w); }
+  .biz-main { padding-bottom: 4rem; width: 100%; }
+  .biz-hero { padding: 0 2.5rem; }
+  .biz-cover { margin: 0 -2.5rem; height: 300px; }
+  .biz-section { padding-left: 2.5rem; padding-right: 2.5rem; }
+  .biz-gallery { margin: 0 -2.5rem; padding: 0 2.5rem 0.5rem; }
+  .biz-footer { padding-left: 2.5rem; }
+  .biz-visit-grid { grid-template-columns: 1fr 1fr; align-items: start; }
+  .biz-map { height: 240px; }
+  .biz-chat {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    transform: none;
+    transition: none;
+    border-radius: 0;
+    box-shadow: none;
+    border-left: 1px solid var(--line);
+  }
+  .biz-chat [aria-label='Cerrar chat'] { display: none !important; }
+  .biz-scrim, .biz-fab { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .biz-chat { transition: none; }
+}

@@ -3,7 +3,8 @@
 Plataforma para crear asistentes virtuales con IA para negocios (clínicas dentales, estéticas, etc.):
 
 - **Generador de demos**: pones nombre + web + info del negocio → la IA lee su página y arma el agente (personalidad, base de conocimiento, bienvenida, preguntas sugeridas, color).
-- **Página de demo** en `/demo/<slug>` para mandar al prospecto.
+- **Página del negocio** en `/demo/<slug>`: logo, portada, servicios con precios, horario, mapa, contacto, galería y chat integrado.
+- **Imágenes**: se toman de la web del negocio o se suben desde el panel (Supabase Storage, bucket `agent-assets`).
 - **Agente** con memoria de conversación que agenda citas (herramienta `registrar_cita`) y las guarda como prospectos.
 - **Panel** `/admin`: editar agentes, ver citas (con link directo a WhatsApp), estados y conversaciones.
 - **Widget** para la web del cliente: una línea `<script>`.
@@ -13,7 +14,7 @@ Stack: Next.js 16 · Supabase (Postgres) · IA multi-proveedor (Gemini, Groq, Op
 
 ## Puesta en marcha (≈15 min)
 
-1. **Supabase**: crea un proyecto en supabase.com → *SQL Editor* → pega `supabase/schema.sql` → *Run*.
+1. **Supabase**: crea un proyecto en supabase.com → *SQL Editor* → ejecuta `supabase/schema.sql` y después `supabase/migrations/002_pagina_negocio.sql` (página del negocio e imágenes).
    Copia `Project URL` y la `service_role key` (Project Settings → API).
 2. **IA (gratis)**: saca una key de Gemini en aistudio.google.com/apikey y otra de Groq en console.groq.com/keys.
    Con las dos, si una se queda sin cuota la app usa la otra. Para clientes reales puedes agregar Claude (`ANTHROPIC_API_KEY`).

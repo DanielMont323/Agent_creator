@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { db, uniqueSlug } from '@/lib/db';
-import { scrapeWebsite } from '@/lib/scrape';
+import { scrapeWebsiteFull, type SiteImages } from '@/lib/scrape';
 import { generateAgentProfile } from '@/lib/generator';
 
 export const runtime = 'nodejs';
@@ -24,9 +24,12 @@ export async function POST(req: Request) {
 
   const warnings: string[] = [];
   let website_text: string | undefined;
+  let images: SiteImages | null = null;
   if (b.website_url?.trim()) {
     try {
-      website_text = await scrapeWebsite(b.website_url.trim());
+      const site = await scrapeWebsiteFull(b.website_url.trim());
+      website_text = site.text;
+      images = site.images;
     } catch (e) {
       warnings.push(`No se pudo leer la web (${(e as Error).message}). Se generó con la información manual.`);
     }
@@ -57,6 +60,9 @@ export async function POST(req: Request) {
         instagram: b.instagram?.trim() || null,
         phone: b.phone?.trim() || null,
         ...profile,
+        logo_url: images?.logo || '',
+        cover_url: images?.cover || '',
+        gallery: (images?.gallery ?? []).map((url) => ({ url })),
       })
       .select('id, slug')
       .single();

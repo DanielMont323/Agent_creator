@@ -19,13 +19,24 @@ export default function AgentEditor({ agent }: { agent: Agent }) {
   async function save() {
     setSaving(true);
     setMsg(null);
-    const { suggested_text, ...rest } = a;
+    // Solo los campos de esta sección, para no pisar lo que se edita en "Página del negocio"
     const res = await fetch(`/api/admin/agents/${agent.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        ...rest,
-        suggested_questions: suggested_text.split('\n').map((s) => s.trim()).filter(Boolean),
+        agent_name: a.agent_name,
+        business_name: a.business_name,
+        business_type: a.business_type,
+        city: a.city,
+        phone: a.phone,
+        primary_color: a.primary_color,
+        welcome_message: a.welcome_message,
+        personality: a.personality,
+        knowledge: a.knowledge,
+        extra_instructions: a.extra_instructions,
+        is_demo: a.is_demo,
+        active: a.active,
+        suggested_questions: a.suggested_text.split('\n').map((s) => s.trim()).filter(Boolean),
       }),
     });
     setSaving(false);

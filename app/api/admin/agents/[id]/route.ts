@@ -4,7 +4,8 @@ import { db } from '@/lib/db';
 const EDITABLE = [
   'business_name', 'agent_name', 'business_type', 'city', 'website_url', 'instagram', 'phone',
   'personality', 'knowledge', 'extra_instructions', 'welcome_message', 'suggested_questions',
-  'primary_color', 'is_demo', 'active',
+  'primary_color', 'is_demo', 'active', 'tagline', 'about', 'address', 'maps_url', 'whatsapp', 'facebook',
+  'logo_url', 'cover_url', 'gallery', 'hours', 'services',
 ] as const;
 
 export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
