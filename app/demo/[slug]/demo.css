@@ -51,8 +51,8 @@ body.biz-locked { overflow: hidden; }
 
 .biz-id {
   display: flex;
-  gap: 1rem;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 0.9rem;
   margin-top: -52px;
   position: relative;
 }
@@ -73,7 +73,7 @@ body.biz-locked { overflow: hidden; }
   letter-spacing: -0.04em;
   color: var(--brand);
 }
-.biz-id > div:last-child { padding-bottom: 0.2rem; min-width: 0; }
+.biz-id > div:last-child { min-width: 0; }
 .biz h1 {
   font-size: clamp(1.7rem, 5.5vw, 2.6rem);
   font-weight: 800;
